@@ -53,10 +53,14 @@ namespace BaseArchitecture.Core
             return _screenClosedTcs.Task;
         }
 
+        /// <summary>
+        /// Closes fully before resuming the code awaiting this Screen, so a Screen shown next sees it
+        /// gone.
+        /// </summary>
         public override void Close()
         {
-            _screenClosedTcs.TrySetResult();
             base.Close();
+            _screenClosedTcs.TrySetResult();
         }
     }
 }

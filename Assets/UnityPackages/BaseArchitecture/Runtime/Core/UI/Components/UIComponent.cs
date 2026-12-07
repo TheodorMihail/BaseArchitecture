@@ -24,10 +24,22 @@ namespace BaseArchitecture.Core
     }
 
     /// <summary>
+    /// Lets the manager keep a closed component's View on screen until the next one is ready.
+    /// </summary>
+    internal interface IViewHandoff
+    {
+        /// <summary>Raised once the View is created and its Controller initialized.</summary>
+        event Action OnViewReady;
+
+        /// <summary>Takes ownership of the View's GameObject so closing does not destroy it.</summary>
+        GameObject DetachView();
+    }
+
+    /// <summary>
     /// Base class for Screens and HUDs: loads the View's prefab, builds the MVC trio and owns their
     /// lifecycle.
     /// </summary>
-    public abstract class UIComponent<M, V, C> : IUIComponent
+    public abstract class UIComponent<M, V, C> : IUIComponent, IViewHandoff
         where M : IModel
         where V : IView
         where C : IController
@@ -43,6 +55,14 @@ namespace BaseArchitecture.Core
         public abstract string UICategoryID { get; }
         public event Action OnClosed;
 
+        private Action _onViewReady;
+
+        event Action IViewHandoff.OnViewReady
+        {
+            add { _onViewReady += value; }
+            remove { _onViewReady -= value; }
+        }
+
         protected abstract Transform GetContainer();
 
         public async void Initialize()
@@ -53,6 +73,7 @@ namespace BaseArchitecture.Core
                 return;
 
             _controller.Initialize();
+            _onViewReady?.Invoke();
         }
 
         public async void Initialize<TParam>(TParam parameter)
@@ -66,6 +87,7 @@ namespace BaseArchitecture.Core
                 return;
 
             _controller.Initialize();
+            _onViewReady?.Invoke();
         }
 
         public virtual void Dispose()
@@ -76,15 +98,32 @@ namespace BaseArchitecture.Core
             _controller.Dispose();
         }
 
+        /// <summary>
+        /// Disposes the Controller and raises OnClosed, then destroys the View unless a listener took it
+        /// over through <see cref="IViewHandoff.DetachView"/>.
+        /// </summary>
         public virtual void Close()
         {
-            if (_view != null && _view is MonoBehaviour monoBehaviour)
+            Dispose();
+            OnClosed?.Invoke();
+
+            if (_view is MonoBehaviour monoBehaviour && monoBehaviour != null)
             {
                 GameObject.Destroy(monoBehaviour.gameObject);
             }
 
-            Dispose();
-            OnClosed?.Invoke();
+            _view = default;
+        }
+
+        GameObject IViewHandoff.DetachView()
+        {
+            if (_view is not MonoBehaviour monoBehaviour || monoBehaviour == null)
+            {
+                return null;
+            }
+
+            _view = default;
+            return monoBehaviour.gameObject;
         }
 
         /// <summary>

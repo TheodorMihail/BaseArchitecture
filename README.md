@@ -27,7 +27,7 @@ It includes a few placeholder scenes on the surface, but under the hood it bring
 
 This package is a starting point for new Unity games, providing the groundwork every project needs regardless of genre. Whether prototyping or preparing for production, it establishes structure before the codebase has a chance to accumulate coupling.
 
-It is the result of years of Unity work across mobile games and large-scale multiplayer titles, extracted into a base that can be carried between projects rather than rebuilt each time. It is consumed as a versioned dependency by [Space Invaders](https://github.com/TheodorMihail/SpaceInvaders), which serves as its reference implementation.
+It is the result of years of Unity work across mobile games and large-scale multiplayer titles, extracted into a base that can be carried between projects rather than rebuilt each time. It is consumed as a versioned dependency by [Orbit Flint](https://theodormihail.github.io/projects/orbit-flint/), which serves as its reference implementation.
 
 ### Important notes
 

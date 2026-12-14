@@ -70,9 +70,9 @@ Each scene is organized with:
 - **AddressablesManager**: Loads assets asynchronously via Addressables
 - **ObjectPooling**: Reuses objects for better performance via `IPoolableObject` interface
 - **Repository**: Centralizes configuration objects for easy access via `IRepositoryObject` interface
-- **PersistenceManager**: Saves/loads typed data via `IPersistenceManager`; ships with a default local (JSON file) implementation and can be swapped for a networked/backend implementation without changing calling code. Opt-in versioning: data implementing `IVersionedSaveData` can be loaded with `LoadVersioned(key, currentVersion)`, which discards stored data written by an older version instead of handing back something the build can no longer read
+- **PersistenceManager**: Saves/loads typed data via `IPersistenceManager`; ships with a default local (JSON file) implementation and can be swapped for a networked/backend implementation without changing calling code. Opt-in versioning: data implementing `IVersionedSaveData` can be loaded with `LoadVersioned(key, currentVersion)`, which discards stored data written by an older version instead of handing back something the build can no longer read. Writes go through a temp file that is moved into place, unreadable data is logged, copied aside and started empty instead of throwing, and on WebGL every write is pushed to IndexedDB so saves survive a reload
 - **MessageBus**: Publish/subscribe pattern for decoupled system communication via `IMessageObject` interface
-- **SoundsManager**: Channel-based audio via `ISoundsManager`: one-shot SFX per channel, looping music/ambience with automatic DOTween-driven crossfading between clips on the same channel, and per-channel volume/mute control persisted automatically through `PersistenceManager`
+- **SoundsManager**: Channel-based audio via `ISoundsManager`: one-shot SFX on pooled voices per channel with per-play pitch, transient channel ducking, fades on unscaled time so pausing never freezes them, looping music/ambience with automatic DOTween-driven crossfading between clips on the same channel, and per-channel volume/mute control persisted automatically through `PersistenceManager`
 - **DebugManager**: Editor-only cheat dispatch. Any system implements `IDebugCommandProvider` to declare its own `DebugCommandDTO`s (key, label, action), so the action stays on the class that owns the state instead of widening a production interface. `DebugManager` collects every bound provider, rejects duplicate key bindings with a logged error, logs the resulting keymap on startup, and is the only class polling the keyboard for cheats. Bind it per scene so each instance also picks up that scene's providers. The whole subsystem sits behind `#if UNITY_EDITOR || DEVELOPMENT_BUILD`
 
 ### 🧰 Extension Methods
@@ -126,7 +126,7 @@ BaseArchitecture is installed as a **Unity package (UPM)** from this Git repo. T
 https://github.com/TheodorMihail/BaseArchitecture.git?path=/Assets/UnityPackages/BaseArchitecture
 ```
 
-Dependencies (Extenject, UniTask, Addressables, Newtonsoft Json, Input System) resolve automatically once the registry is set. Append a [release tag](https://github.com/TheodorMihail/BaseArchitecture/tags) such as `#v1.5.1` to the URL to pin a version. **DOTween** must be imported manually from the [Asset Store](http://dotween.demigiant.com/), since it drives the `SoundsManager` crossfade tweens.
+Dependencies (Extenject, UniTask, Addressables, Newtonsoft Json, Input System) resolve automatically once the registry is set. Append a [release tag](https://github.com/TheodorMihail/BaseArchitecture/tags) such as `#v1.9.0` to the URL to pin a version. **DOTween** must be imported manually from the [Asset Store](http://dotween.demigiant.com/), since it drives the `SoundsManager` crossfade tweens.
 
 **3. Enable the Input System**: set **Project Settings → Player → Active Input Handling** to **Input System Package** or **Both**. `DebugManager` polls `Keyboard.current`, which returns null while the project is on the legacy Input Manager only.
 
